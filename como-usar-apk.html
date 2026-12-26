@@ -34,6 +34,35 @@
   .btn{display:inline-block;background:#1e7a46;color:#fff;text-decoration:none;font-weight:700;
        font-size:17px;padding:15px 28px;border-radius:14px;margin-top:26px}
   footer{border-top:1px solid #232833;margin-top:48px;padding-top:22px;color:#7a808c;font-size:13px;line-height:1.7}
+
+  /* Redesign profissional PegaLink */
+  :root{--bg:#0B0E14;--card:#151A24;--elev:#1D2433;--roxo:#7C5CFF;--verde:#22C55E;
+        --verde-escuro:#16A34A;--texto:#F5F7FA;--sec:#B8C0CC;--borda:#2A3345}
+  body{background:radial-gradient(1000px 520px at 12% -10%,rgba(124,92,255,.30),transparent 60%),
+       radial-gradient(900px 460px at 95% -5%,rgba(34,197,94,.16),transparent 55%),var(--bg);
+       color:var(--texto)}
+  header{position:sticky;top:0;z-index:10;background:rgba(11,14,20,.88);
+         backdrop-filter:blur(10px);border-bottom:1px solid var(--borda);
+         padding-top:14px;padding-bottom:14px}
+  header img{object-fit:contain}
+  header a{border-radius:10px;padding:8px 10px}
+  header a:hover{color:var(--texto);background:var(--elev)}
+  a:focus-visible,.btn:focus-visible{outline:3px solid #A78BFA;outline-offset:3px}
+  .card,.step,.passo{background:var(--card);border:1px solid var(--borda);
+         border-radius:20px;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+  .card,.step{transition:transform .15s ease,border-color .15s ease}
+  .card:hover,.step:hover{transform:translateY(-3px);border-color:#3D4A63}
+  .card p,.step p,.passo p,.passo li,.sub,p,li{color:var(--sec)}
+  .btn{background:var(--roxo);border-radius:16px;box-shadow:0 12px 28px rgba(124,92,255,.35);
+       transition:filter .15s ease,transform .15s ease}
+  .btn:hover{background:var(--roxo);filter:brightness(1.13);transform:translateY(-1px)}
+  footer{border-top:1px solid var(--borda);color:var(--sec)}
+  h1 span{color:#A78BFA}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  .num{background:var(--roxo)} .dica{background:var(--elev);border-left-color:var(--verde)}
+  .aviso{background:#2A2118} table{background:var(--card);border:1px solid var(--borda)}
+  th{background:var(--elev)} th,td{border-bottom:1px solid var(--borda)} td{color:var(--sec)}
 </style>
 </head>
 <body>
