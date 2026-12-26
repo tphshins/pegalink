@@ -65,6 +65,39 @@
 
   .espaco-anuncio{border:2px dashed #3D4A63;background:var(--card);color:var(--sec);border-radius:18px}
   .espaco-anuncio b{color:var(--texto)}
+
+  /* Visual neon roxo/verde (referencia ChatGPT) */
+  body{background:
+    radial-gradient(900px 480px at 85% -5%, rgba(124,58,237,.45), transparent 60%),
+    radial-gradient(800px 420px at -10% 30%, rgba(34,197,94,.28), transparent 60%),
+    radial-gradient(700px 500px at 110% 85%, rgba(168,85,247,.35), transparent 60%),
+    #05070d !important}
+  header b{font-style:italic}
+  header b .verde{color:#4ade80}
+  .hero{position:relative}
+  .hero h1{font-style:italic;font-weight:900;letter-spacing:-.5px}
+  .hero h1 .marca{color:#fff;background:none;-webkit-text-fill-color:#fff}
+  .hero h1 .marca i{color:#4ade80;font-style:italic}
+  .btn{background:linear-gradient(90deg,#22c55e,#4ade80) !important;color:#04150a !important;
+       border-radius:999px !important;box-shadow:0 0 26px rgba(74,222,128,.55)}
+  .btn.alt{background:linear-gradient(90deg,#7c3aed,#a855f7) !important;color:#fff !important;
+       box-shadow:0 0 26px rgba(168,85,247,.55)}
+  .logo-glow{position:relative;text-align:center}
+  .logo-glow img{width:min(340px,80%);filter:drop-shadow(0 0 34px rgba(59,130,246,.85))
+       drop-shadow(0 0 70px rgba(168,85,247,.55))}
+  .logo-glow:before{content:"";position:absolute;inset:8% 12%;border-radius:50%;
+       border:3px solid rgba(59,130,246,.55);box-shadow:0 0 44px rgba(59,130,246,.65),
+       inset 0 0 44px rgba(34,197,94,.35)}
+  .redes{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .redes span{background:#151a24;border:1px solid #2a3345;border-radius:999px;
+       padding:7px 14px;font-size:13px;color:#d7dae2}
+  .barra-recursos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+       gap:14px;background:rgba(21,26,36,.85);border:1px solid #2a3345;border-radius:18px;
+       padding:20px;margin:6px 0 10px}
+  .barra-recursos div{color:#d7dae2;font-size:14px;line-height:1.45}
+  .barra-recursos b{display:block;font-size:22px;margin-bottom:6px}
+  nav a.baixar-menu{background:linear-gradient(90deg,#22c55e,#4ade80);color:#04150a !important;
+       font-weight:800;border-radius:999px;padding:8px 18px}
 </style>
 </head>
 <body>
