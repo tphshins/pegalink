@@ -110,7 +110,8 @@
       <h1>Pega<span>Link</span></h1>
       <p class="slogan">Colou o link, pegou a mídia!</p>
     </div>
-  </header>
+    <nav style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px"><a href="index.html">Início</a><a href="como-usar-apk.html">Como usar o APK</a><a href="como-usar-html.html">Como usar no PC</a><a href="anuncios.html">Anúncios</a><a href="versoes.html">Versões</a></nav>
+</header>
   <div class="espaco-anuncio"><b>📢 Espaço para anúncio — Usar no PC • topo</b><span>Google AdSense 728×90 • aguardando aprovação</span></div>
 
   <p class="sub">Cole o link de um vídeo, foto, GIF ou música do <b>TikTok</b>,
@@ -151,6 +152,7 @@ const $ = id => document.getElementById(id);
 const UA_CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
   "(KHTML, like Gecko) Chrome/120.0.6099.43 Safari/537.36";
 const UA_CRAWLER = "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)";
+const UA_INSTAGRAM = "Instagram 275.0.0.27.98 Android (33/13; 420dpi; 1080x2400; samsung; SM-G991B; o1s; exynos2100; pt_BR; 458229257)";
 const UA_VR = "com.google.android.apps.youtube.vr.oculus/1.60.19 " +
   "(Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip";
 let localMode = false;
@@ -164,12 +166,37 @@ function ts() { const d = new Date(), p = n => String(n).padStart(2, "0");
 function fname(base, ext) { return base + "-" + ts() + "." + ext; }
 function unescapeJson(s) {
   if (!s) return s;
-  try { return JSON.parse('"' + s.replace(/"/g, '\\"') + '"'); }
-  catch (e) { return s.replace(/\\\//g, "/").replace(/\\u0026/g, "&"); }
+  let out = s;
+  for (let i = 0; i < 4; i++) {
+    const next = out.split("\\/").join("/").split("\\u0026").join("&")
+      .split("\\u002F").join("/").split("\\u0025").join("%")
+      .split('\\"').join('"');
+    if (next === out) break;
+    out = next;
+  }
+  try { return JSON.parse('"' + out.replace(/"/g, '\"') + '"'); }
+  catch (e) { return out; }
+}
+function normalizeEscapedJson(s) {
+  if (!s) return "";
+  let out = s;
+  for (let i = 0; i < 4; i++) {
+    const next = out.split('\\"').join('"').split("\\/").join("/");
+    if (next === out) break;
+    out = next;
+  }
+  return out;
 }
 function decodeEnt(s) {
   if (!s) return "";
-  const t = document.createElement("textarea"); t.innerHTML = s; return t.value;
+  let out = s;
+  const t = document.createElement("textarea");
+  for (let i = 0; i < 4; i++) {
+    t.innerHTML = out;
+    if (t.value === out) break;
+    out = t.value;
+  }
+  return out;
 }
 function firstMatch(text, re) { const m = text.match(re); return m ? m[1] : null; }
 function allMatches(text, re) {
@@ -267,22 +294,37 @@ async function resolveInstagram(url) {
       filename: fname("instagram-foto", "jpg") });
   } catch (e) { if (!code) throw e; }
   if (code && !items.length) {
-    try {
-      const embed = await fetchPage(
-        "https://www.instagram.com/p/" + code + "/embed/captioned/", UA_CHROME);
-      for (const v of allMatches(embed, /"video_url":"([^"]+)"/)) {
-        const u = unescapeJson(v);
-        if (!seen.has(u)) { seen.add(u);
-          items.push({ label: "Vídeo", url: u, filename: fname("instagram-video", "mp4") }); }
+    // Com UA de navegador o Instagram devolve tela de login sem video_url;
+    // com UA crawler/app devolve o JSON da mídia escapado. Normalizar antes.
+    for (const path of ["/embed/captioned/", "/embed/"]) {
+      for (const ua of [UA_CRAWLER, UA_INSTAGRAM, UA_CHROME]) {
+        if (items.length) break;
+        try {
+          const embed = normalizeEscapedJson(await fetchPage(
+            "https://www.instagram.com/p/" + code + path, ua));
+          for (const v of allMatches(embed, /"video_url":"([^"]+)"/)) {
+            const u = decodeEnt(unescapeJson(v));
+            if (!seen.has(u)) { seen.add(u);
+              items.push({ label: "Vídeo", url: u, filename: fname("instagram-video", "mp4") }); }
+          }
+          if (!items.length) {
+            for (const v of allMatches(embed, /"video_versions":\[\{[^}]*"url":"([^"]+)"/)) {
+              const u = decodeEnt(unescapeJson(v));
+              if (!seen.has(u)) { seen.add(u);
+                items.push({ label: "Vídeo", url: u, filename: fname("instagram-video", "mp4") }); }
+            }
+          }
+          if (!items.length) {
+            const imgs = allMatches(embed, /"display_url":"([^"]+)"/);
+            imgs.forEach((im, i) => { const u = decodeEnt(unescapeJson(im));
+              if (!seen.has(u)) { seen.add(u);
+                items.push({ label: imgs.length > 1 ? "Foto " + (i+1) : "Foto", url: u,
+                  filename: fname("instagram-foto" + (i+1), "jpg") }); } });
+          }
+        } catch (e) { /* tenta o próximo UA/caminho */ }
       }
-      if (!items.length) {
-        const imgs = allMatches(embed, /"display_url":"([^"]+)"/);
-        imgs.forEach((im, i) => { const u = unescapeJson(im);
-          if (!seen.has(u)) { seen.add(u);
-            items.push({ label: imgs.length > 1 ? "Foto " + (i+1) : "Foto", url: u,
-              filename: fname("instagram-foto" + (i+1), "jpg") }); } });
-      }
-    } catch (e) { /* cai para a foto 1080 abaixo */ }
+      if (items.length) break;
+    }
   }
   if (code && !items.length) {
     items.push({ label: "Foto (1080px)",
